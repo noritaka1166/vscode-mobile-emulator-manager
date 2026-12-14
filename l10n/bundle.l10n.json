@@ -83,7 +83,7 @@
   "Failed to install last app to {0}": "Failed to install last app to {0}",
   "Install": "Install",
   "Android APK": "Android APK",
-  "iOS IPA": "iOS IPA",
+  "iOS (.app, .ipa)": "iOS (.app, .ipa)",
   "Operation cancelled.": "Operation cancelled.",
   "Unknown error.": "Unknown error.",
   "Guide: ADB was not found. Install Android SDK Platform-Tools, then set mobileEmulatorManager.androidSdkPath, ANDROID_SDK_ROOT, ANDROID_HOME, or add adb to PATH.": "Guide: ADB was not found. Install Android SDK Platform-Tools, then set mobileEmulatorManager.androidSdkPath, ANDROID_SDK_ROOT, ANDROID_HOME, or add adb to PATH.",
@@ -92,8 +92,8 @@
   "Guide: The iOS Simulator could not boot. Check that the device is available in Xcode Devices and Simulators.": "Guide: The iOS Simulator could not boot. Check that the device is available in Xcode Devices and Simulators.",
   "Guide: Check that the target emulator is running, then refresh the device list and try again.": "Guide: Check that the target emulator is running, then refresh the device list and try again.",
   "Guide: Select an .apk file for Android.": "Guide: Select an .apk file for Android.",
-  "Guide: Select an .ipa file for iOS Simulator.": "Guide: Select an .ipa file for iOS Simulator.",
+  "Guide: Select a Simulator .app bundle or an .ipa containing one.": "Guide: Select a Simulator .app bundle or an .ipa containing one.",
   "Guide: The selected .ipa does not contain a Simulator-installable .app. Choose an app built for iOS Simulator.": "Guide: The selected .ipa does not contain a Simulator-installable .app. Choose an app built for iOS Simulator.",
   "Guide: APK installation failed. Check signing, minSdk, existing app signature mismatch, and device storage.": "Guide: APK installation failed. Check signing, minSdk, existing app signature mismatch, and device storage.",
-  "Guide: iOS Simulator installation failed. Make sure this is a Simulator build, not a device-only IPA.": "Guide: iOS Simulator installation failed. Make sure this is a Simulator build, not a device-only IPA."
+  "Guide: iOS Simulator installation failed. Choose an app built for iOS Simulator.": "Guide: iOS Simulator installation failed. Choose an app built for iOS Simulator."
 }

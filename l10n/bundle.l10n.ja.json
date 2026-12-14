@@ -83,7 +83,7 @@
     "Failed to install last app to {0}": "最後のアプリを {0} にインストールできませんでした",
     "Install": "インストール",
     "Android APK": "Android APK",
-    "iOS IPA": "iOS IPA",
+    "iOS (.app, .ipa)": "iOS (.app, .ipa)",
     "Operation cancelled.": "操作をキャンセルしました。",
     "Unknown error.": "不明なエラーです。",
     "Guide: ADB was not found. Install Android SDK Platform-Tools, then set mobileEmulatorManager.androidSdkPath, ANDROID_SDK_ROOT, ANDROID_HOME, or add adb to PATH.": "ガイド: ADB が見つかりません。Android SDK Platform-Tools をインストールし、mobileEmulatorManager.androidSdkPath、ANDROID_SDK_ROOT、ANDROID_HOME を設定するか、adb を PATH に追加してください。",
@@ -92,8 +92,8 @@
     "Guide: The iOS Simulator could not boot. Check that the device is available in Xcode Devices and Simulators.": "ガイド: iOS Simulator を起動できませんでした。Xcode の「Devices and Simulators」で端末が利用可能か確認してください。",
     "Guide: Check that the target emulator is running, then refresh the device list and try again.": "ガイド: 対象のエミュレータが実行中か確認してから、端末一覧を更新してもう一度試してください。",
     "Guide: Select an .apk file for Android.": "ガイド: Android 用の .apk ファイルを選択してください。",
-    "Guide: Select an .ipa file for iOS Simulator.": "ガイド: iOS Simulator 用の .ipa ファイルを選択してください。",
+    "Guide: Select a Simulator .app bundle or an .ipa containing one.": "ガイド: Simulator 用の .app またはそれを含む .ipaを選択してください。",
     "Guide: The selected .ipa does not contain a Simulator-installable .app. Choose an app built for iOS Simulator.": "ガイド: 選択した .ipa には Simulator にインストール可能な .app が含まれていません。iOS Simulator 向けにビルドされたアプリを選択してください。",
     "Guide: APK installation failed. Check signing, minSdk, existing app signature mismatch, and device storage.": "ガイド: APK のインストールに失敗しました。署名、minSdk、既存アプリとの署名不一致、端末ストレージを確認してください。",
-    "Guide: iOS Simulator installation failed. Make sure this is a Simulator build, not a device-only IPA.": "ガイド: iOS Simulator へのインストールに失敗しました。実機専用 IPA ではなく、Simulator 用ビルドであることを確認してください。"
+    "Guide: iOS Simulator installation failed. Choose an app built for iOS Simulator.": "ガイド: iOS Simulator へのインストールに失敗しました。Simulator 用ビルドであることを確認してください。"
 }

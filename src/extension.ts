@@ -9,6 +9,7 @@ import {
     normalizeAndroidLaunchProfileName,
 } from "./androidSdk";
 import { type Emulator, EmulatorService } from "./emulatorService";
+import { getIosInstallType } from "./iosSimulator";
 import { getFavoriteEmulatorKey, getFavoriteEmulatorKeys } from "./favorites";
 import {
     EmulatorTreeDataProvider,
@@ -998,7 +999,7 @@ function getLastAppPathKey(os: "iOS" | "Android"): string {
 }
 
 function getAppFileExtension(os: "iOS" | "Android"): string {
-    return os === "Android" ? ".apk" : ".ipa";
+    return os === "Android" ? ".apk" : ".app / .ipa";
 }
 
 function getFileName(filePath: string): string {
@@ -1211,16 +1212,25 @@ async function selectAppFile(
 ): Promise<vscode.Uri | undefined> {
     const fileSelection = await vscode.window.showOpenDialog({
         canSelectFiles: true,
-        canSelectFolders: false,
+        canSelectFolders: os === "iOS",
         canSelectMany: false,
         openLabel: vscode.l10n.t("Install"),
         filters:
             os === "Android"
                 ? { [vscode.l10n.t("Android APK")]: ["apk"] }
-                : { [vscode.l10n.t("iOS IPA")]: ["ipa"] },
+                : { [vscode.l10n.t("iOS (.app, .ipa)")]: ["app", "ipa"] },
     });
 
-    return fileSelection?.[0];
+    const selected = fileSelection?.[0];
+    if (selected && os === "iOS" && !getIosInstallType(selected.fsPath)) {
+        showWarningMessage(
+            vscode.l10n.t(
+                "Guide: Select a Simulator .app bundle or an .ipa containing one.",
+            ),
+        );
+        return undefined;
+    }
+    return selected;
 }
 
 function getGuidedErrorMessage(prefix: string, error: unknown): string {
@@ -1322,8 +1332,10 @@ function getCauseGuide(details: string): string | undefined {
         return vscode.l10n.t("Guide: Select an .apk file for Android.");
     }
 
-    if (normalized.includes("please select an .ipa file")) {
-        return vscode.l10n.t("Guide: Select an .ipa file for iOS Simulator.");
+    if (normalized.includes("please select an .app bundle")) {
+        return vscode.l10n.t(
+            "Guide: Select a Simulator .app bundle or an .ipa containing one.",
+        );
     }
 
     if (
@@ -1349,7 +1361,7 @@ function getCauseGuide(details: string): string | undefined {
         normalized.includes("simctl")
     ) {
         return vscode.l10n.t(
-            "Guide: iOS Simulator installation failed. Make sure this is a Simulator build, not a device-only IPA.",
+            "Guide: iOS Simulator installation failed. Choose an app built for iOS Simulator.",
         );
     }
 

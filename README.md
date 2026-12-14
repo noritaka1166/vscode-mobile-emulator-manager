@@ -18,8 +18,8 @@ Manage and control your iOS Simulators and Android Emulators directly from the V
 - **Quick Start from Command Palette:** Run **Mobile Emulator Manager: Start Device...** to choose Android or iOS, then start a stopped device without opening the sidebar.
 - **Quick Start and Install from Command Palette:** Run **Mobile Emulator Manager: Start and Install App...** to choose a stopped device and install an app in one flow.
 - **Stop Devices:** Shut down running emulators quickly without needing terminal commands.
-- **Install Apps:** Right-click a running Android emulator or iOS simulator and select an `.apk` or `.ipa` file to install.
-- **Install Last App:** Reinstall the most recently installed `.apk` or `.ipa` for the selected platform without browsing for the file again.
+- **Install Apps:** Right-click a running Android emulator or iOS simulator and select an Android `.apk` or an iOS Simulator `.app` or `.ipa` to install.
+- **Install Last App:** Reinstall the most recently installed `.apk`, `.app`, or `.ipa` for the selected platform without browsing for the file again.
 - **Quick Install Last App from Command Palette:** Run **Mobile Emulator Manager: Install Last App...** to choose a running device and reinstall the last app.
 - **Start and Install Apps:** Right-click a stopped device, select an app file, and let the extension start the device before installing it.
 - **Copy UDID (iOS):** Right-click any iOS simulator to easily copy its UDID to your clipboard.
@@ -49,7 +49,7 @@ Manage and control your iOS Simulators and Android Emulators directly from the V
 4. Run **Mobile Emulator Manager: Start Device...** from the Command Palette, choose Android or iOS, then start a stopped device from Quick Pick.
 5. Run **Mobile Emulator Manager: Start and Install App...** from the Command Palette to choose a stopped device and install an app after it starts.
 6. Run **Mobile Emulator Manager: Install Last App...** from the Command Palette to choose a running device and reinstall the most recent app for that platform.
-7. Right-click a running device and select **Install App...** to choose an `.apk` or `.ipa` file.
+7. Right-click a running device and select **Install App...** to choose an Android `.apk` or an iOS Simulator `.app` or `.ipa`.
 8. Right-click a running device and select **Install Last App** to reinstall the most recent app for that platform.
 9. Right-click a stopped device and select **Start and Install App...** to start it and install an app in one flow.
 10. For iOS devices, right-click and select **Copy UDID** to copy the device ID.
@@ -61,7 +61,7 @@ Manage and control your iOS Simulators and Android Emulators directly from the V
 - If Android actions fail with an `adb` error, set `mobileEmulatorManager.androidSdkPath`, `ANDROID_SDK_ROOT`, or `ANDROID_HOME` to your Android SDK path, or add `adb` to your `PATH`.
 - If iOS actions fail because Xcode tools are unavailable, set `mobileEmulatorManager.xcodeDeveloperPath` to the desired Xcode Developer directory or update your `xcode-select` selection.
 - If iOS devices do not appear or fail to start, make sure Xcode is installed and `xcrun simctl` works from your terminal.
-- If app installation fails, select an `.apk` for Android and an `.ipa` containing a Simulator-installable `.app` for iOS Simulator.
+- If app installation fails, select an `.apk` for Android and a Simulator-built `.app` or an `.ipa` containing one for iOS Simulator.
 - If the device state looks stale, use the refresh button in the Devices view.
 - For detailed command output and failure details, open the **Mobile Emulator Manager** channel in the VS Code Output panel.
 

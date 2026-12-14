@@ -3,7 +3,7 @@ import * as fs from "node:fs";
 import * as os from "node:os";
 import * as path from "node:path";
 import { test } from "node:test";
-import { getIosSimulatorAppPath } from "../iosSimulator";
+import { getIosInstallType, getIosSimulatorAppPath } from "../iosSimulator";
 
 test("resolves the UI bundled with each selected Xcode installation", (t) => {
     const root = fs.mkdtempSync(path.join(os.tmpdir(), "ios-simulator-"));
@@ -30,4 +30,21 @@ test("resolves the UI bundled with each selected Xcode installation", (t) => {
         () => getIosSimulatorAppPath(path.join(root, "CommandLineTools")),
         /Could not find Device Hub or Simulator.*xcode-select or DEVELOPER_DIR/,
     );
+});
+
+test("iOS installs accept app directories and IPA files only", (t) => {
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "ios-install-"));
+    t.after(() => fs.rmSync(root, { recursive: true, force: true }));
+    const bundle = path.join(root, "My App.app");
+    const archive = path.join(root, "Example.IPA");
+    fs.mkdirSync(bundle);
+    fs.writeFileSync(archive, "");
+    equal(getIosInstallType(bundle), "app");
+    equal(getIosInstallType(archive), "ipa");
+    equal(getIosInstallType(root), undefined);
+    fs.renameSync(archive, path.join(root, "fake.app"));
+    equal(getIosInstallType(path.join(root, "fake.app")), undefined);
+    equal(getIosInstallType(archive), undefined);
+    fs.mkdirSync(archive);
+    equal(getIosInstallType(archive), undefined);
 });

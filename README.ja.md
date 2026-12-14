@@ -18,8 +18,8 @@ VS Codeのサイドバーから、iOS SimulatorとAndroid Emulatorを一覧表�
 - **コマンドパレットから起動:** **Mobile Emulator Manager: 端末を起動...** を実行すると、Android / iOSを選んでから、Quick Pickで停止中の端末を起動できます。
 - **コマンドパレットから起動してインストール:** **Mobile Emulator Manager: 起動してアプリをインストール...** を実行すると、停止中の端末を選び、起動後にアプリをインストールできます。
 - **端末の停止:** 実行中のSimulator / Emulatorをサイドバーから停止できます。
-- **アプリのインストール:** 実行中のAndroid EmulatorまたはiOS Simulatorを右クリックし、`.apk` または `.ipa` を選んでインストールできます。
-- **最後に使ったアプリの再インストール:** プラットフォームごとに最後にインストールした `.apk` または `.ipa` を、ファイル選択なしで再インストールできます。
+- **アプリのインストール:** 実行中のAndroid EmulatorまたはiOS Simulatorを右クリックし、`.apk`、`.app`、`.ipa` のいずれかを選んでインストールできます。
+- **最後に使ったアプリの再インストール:** プラットフォームごとに最後にインストールした `.apk`、`.app`、`.ipa` のいずれかを、ファイル選択なしで再インストールできます。
 - **コマンドパレットから最後のアプリを再インストール:** **Mobile Emulator Manager: 最後のアプリをインストール...** を実行すると、実行中の端末を選び、最後に使ったアプリを再インストールできます。
 - **起動してインストール:** 停止中の端末を右クリックし、アプリファイルを選ぶと、端末を起動してから自動でインストールします。
 - **UDIDコピー (iOS):** iOS Simulatorを右クリックしてUDIDをクリップボードへコピーできます。
@@ -49,7 +49,7 @@ VS Codeのサイドバーから、iOS SimulatorとAndroid Emulatorを一覧表�
 4. コマンドパレットから **Mobile Emulator Manager: 端末を起動...** を実行し、Android / iOSを選んでから、Quick Pickで停止中の端末を起動できます。
 5. コマンドパレットから **Mobile Emulator Manager: 起動してアプリをインストール...** を実行すると、停止中の端末を選び、起動後にアプリをインストールできます。
 6. コマンドパレットから **Mobile Emulator Manager: 最後のアプリをインストール...** を実行すると、実行中の端末を選び、そのプラットフォームで最後に使ったアプリを再インストールできます。
-7. 実行中の端末を右クリックし、**アプリをインストール...** を選んで `.apk` または `.ipa` をインストールします。
+7. 実行中の端末を右クリックし、**アプリをインストール...** を選んで `.apk`、`.app`、`.ipa` のいずれかをインストールします。
 8. 実行中の端末を右クリックし、**最後のアプリをインストール** を選ぶと、そのプラットフォームで最後に使ったアプリを再インストールできます。
 9. 停止中の端末を右クリックし、**起動してアプリをインストール...** を選ぶと、起動からインストールまでまとめて実行できます。
 10. iOS Simulatorでは **UDID をコピー** で端末IDをコピーできます。
@@ -61,7 +61,7 @@ VS Codeのサイドバーから、iOS SimulatorとAndroid Emulatorを一覧表�
 - Android操作で `adb` エラーが出る場合は、`mobileEmulatorManager.androidSdkPath`、`ANDROID_SDK_ROOT`、または `ANDROID_HOME` にAndroid SDKのパスを設定するか、`adb` を `PATH` に追加してください。
 - iOS操作でXcodeツールが見つからない場合は、`mobileEmulatorManager.xcodeDeveloperPath` に使用するXcodeのDeveloperディレクトリを設定するか、`xcode-select` の選択を更新してください。
 - iOS端末が表示されない、または起動に失敗する場合は、Xcodeがインストールされていて、ターミナルから `xcrun simctl` を実行できるか確認してください。
-- アプリのインストールに失敗する場合は、Androidには `.apk`、iOS SimulatorにはSimulatorへインストール可能な `.app` を含む `.ipa` を選択してください。
+- アプリのインストールに失敗する場合は、Androidには `.apk`、iOS SimulatorにはSimulator向けにビルドした `.app` またはそれを含む `.ipa` を選択してください。
 - 端末の状態表示が古い場合は、DevicesビューのRefreshボタンを押してください。
 - 実行コマンドや失敗時の詳細を確認したい場合は、VS CodeのOutputパネルで **Mobile Emulator Manager** channelを開いてください。
 

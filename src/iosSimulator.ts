@@ -17,3 +17,11 @@ export function getIosSimulatorAppPath(developerDirectory: string): string {
     }
     return appPath;
 }
+
+export function getIosInstallType(appPath: string): "app" | "ipa" | undefined {
+    const extension = path.extname(appPath).toLowerCase();
+    const stat = fs.statSync(appPath, { throwIfNoEntry: false });
+    if (extension === ".app" && stat?.isDirectory()) return "app";
+    if (extension === ".ipa" && stat?.isFile()) return "ipa";
+    return undefined;
+}

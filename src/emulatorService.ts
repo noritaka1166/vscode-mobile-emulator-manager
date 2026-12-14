@@ -12,7 +12,7 @@ import {
     mergeAndroidLaunchOptions,
     normalizeAndroidLaunchOptions,
 } from "./androidSdk";
-import { getIosSimulatorAppPath } from "./iosSimulator";
+import { getIosInstallType, getIosSimulatorAppPath } from "./iosSimulator";
 
 const ANDROID_OS_VERSION_BY_API: Record<string, string> = {
     "37": "Android 17",
@@ -711,12 +711,28 @@ export class EmulatorService {
 
     private async installIosApp(
         emulator: Emulator,
-        ipaPath: string,
+        appPath: string,
         signal?: AbortSignal,
     ): Promise<void> {
-        if (path.extname(ipaPath).toLowerCase() !== ".ipa") {
-            throw new Error("Please select an .ipa file for iOS simulators.");
+        const type = getIosInstallType(appPath);
+        if (!type) {
+            throw new Error(
+                "Please select an .app bundle or .ipa file for iOS Simulator.",
+            );
         }
+
+        const installBundle = async (bundle: string) => {
+            await this.executeFile(
+                "xcrun",
+                ["simctl", "install", emulator.id, bundle],
+                {
+                    signal,
+                    timeoutMs: APP_INSTALL_TIMEOUT_MS,
+                    env: this.getXcrunEnvironment(),
+                },
+            );
+        };
+        if (type === "app") return installBundle(appPath);
 
         const tempDir = fs.mkdtempSync(
             path.join(os.tmpdir(), "vscode-emulator-ipa-"),
@@ -724,7 +740,7 @@ export class EmulatorService {
         try {
             await this.executeFile(
                 "/usr/bin/unzip",
-                ["-q", ipaPath, "-d", tempDir],
+                ["-q", appPath, "-d", tempDir],
                 {
                     signal,
                     timeoutMs: APP_INSTALL_TIMEOUT_MS,
@@ -747,20 +763,7 @@ export class EmulatorService {
                 );
             }
 
-            await this.executeFile(
-                "xcrun",
-                [
-                    "simctl",
-                    "install",
-                    emulator.id,
-                    path.join(payloadDir, appName),
-                ],
-                {
-                    signal,
-                    timeoutMs: APP_INSTALL_TIMEOUT_MS,
-                    env: this.getXcrunEnvironment(),
-                },
-            );
+            await installBundle(path.join(payloadDir, appName));
         } finally {
             fs.rmSync(tempDir, { recursive: true, force: true });
         }
