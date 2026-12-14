@@ -4,6 +4,10 @@
 
 [Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=noritaka1166.mobile-emulator-manager) · [日本語](README.ja.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/noritaka1166/vscode-mobile-emulator-manager/issues)
 
+![The VS Code sidebar highlights the Start button next to Pixel 7, followed by Android booting to the home screen.](assets/android-demo.gif)
+
+Select **▶ Start** next to a device to boot it. The demo shows the Pixel 7 boot sequence at 3× speed.
+
 ## Try it with your latest build
 
 1. Open **Emulators** in the Activity Bar. Expand **Android** or **iOS**, then an OS version.

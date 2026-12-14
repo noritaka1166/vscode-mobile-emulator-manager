@@ -4,6 +4,10 @@
 
 [VS Code Marketplace からインストール](https://marketplace.visualstudio.com/items?itemName=noritaka1166.mobile-emulator-manager) · [English](README.md) · [変更履歴](CHANGELOG.md) · [不具合を報告](https://github.com/noritaka1166/vscode-mobile-emulator-manager/issues)
 
+![VS Code のサイドバーで Pixel 7 の起動ボタンを強調し、Android の起動からホーム画面の表示までを紹介するデモ](assets/android-demo.gif)
+
+端末名の横にある **▶ 起動** を押すと、端末が起動します。デモでは Pixel 7 の起動シーンを3倍速で再生しています。
+
 ## ビルドしたアプリを試す
 
 1. アクティビティバーの **エミュレータ** を開き、**Android** または **iOS**、OS バージョンの順に展開します。
