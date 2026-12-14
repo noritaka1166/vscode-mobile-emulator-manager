@@ -269,6 +269,12 @@
     "test": "npm run compile && node --test out/test/*.test.js",
     "l10n:generate": "npx @vscode/l10n-dev export ./src --outDir ./l10n"
   },
+  "overrides": {
+    "@vscode/l10n-dev": {
+      "glob": "^15.0.5",
+      "css-what": "^8.1.0"
+    }
+  },
   "devDependencies": {
     "@biomejs/biome": "^2.6.11",
     "@types/node": "^24.13.1",
