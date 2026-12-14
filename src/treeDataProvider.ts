@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { EmulatorListCache } from "./emulatorListCache";
 import type { Emulator, EmulatorService } from "./emulatorService";
 import { getFavoriteEmulatorKey } from "./favorites";
 
@@ -12,10 +13,14 @@ export class EmulatorTreeDataProvider
     readonly onDidChangeTreeData: vscode.Event<TreeDataChange> =
         this._onDidChangeTreeData.event;
 
+    private readonly cache: EmulatorListCache;
+
     constructor(
-        private readonly emulatorService: EmulatorService,
+        emulatorService: EmulatorService,
         private favoriteEmulatorKeys: ReadonlySet<string> = new Set(),
-    ) {}
+    ) {
+        this.cache = new EmulatorListCache(emulatorService);
+    }
 
     setFavoriteEmulatorKeys(keys: ReadonlySet<string>): void {
         this.favoriteEmulatorKeys = new Set(keys);
@@ -23,6 +28,7 @@ export class EmulatorTreeDataProvider
     }
 
     refresh(): void {
+        this.cache.clear();
         this._onDidChangeTreeData.fire(undefined);
     }
 
@@ -32,7 +38,7 @@ export class EmulatorTreeDataProvider
 
     async getChildren(element?: EmulatorTreeItem): Promise<EmulatorTreeItem[]> {
         if (!element) {
-            const emulators = await this.emulatorService.getEmulators();
+            const emulators = await this.cache.get();
             const favorites = emulators.filter((emulator) =>
                 this.favoriteEmulatorKeys.has(getFavoriteEmulatorKey(emulator)),
             );
@@ -65,7 +71,7 @@ export class EmulatorTreeDataProvider
             );
             return roots;
         } else if (element.type === "favorites") {
-            const emulators = await this.emulatorService.getEmulators();
+            const emulators = await this.cache.get();
             return emulators
                 .filter((emulator) =>
                     this.favoriteEmulatorKeys.has(
@@ -90,7 +96,7 @@ export class EmulatorTreeDataProvider
                 );
         } else if (element.type === "platform") {
             // OS Version nodes
-            const emulators = await this.emulatorService.getEmulators();
+            const emulators = await this.cache.get();
             const platformEmulators = emulators.filter(
                 (e) => e.os === element.os,
             );
@@ -115,7 +121,7 @@ export class EmulatorTreeDataProvider
                 );
         } else if (element.type === "osVersion") {
             // Emulator nodes
-            const emulators = await this.emulatorService.getEmulators();
+            const emulators = await this.cache.get();
             return emulators
                 .filter(
                     (e) =>
