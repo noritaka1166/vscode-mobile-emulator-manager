@@ -1,6 +1,6 @@
 {
     "extension.displayName": "Mobile Emulator Manager: iOS & Android",
-    "extension.description": "Launch, stop, and manage Android Emulators and iOS Simulators in VS Code. Install APK/IPA apps, quick-start devices, and copy ADB serials or UDIDs.",
+    "extension.description": "Launch Android Emulators and iOS Simulators from the VS Code sidebar. Pin favorite devices and install .apk, .app, or .ipa builds as soon as a device boots.",
     "capabilities.untrustedWorkspaces.description": "Mobile Emulator Manager runs local Android SDK and Xcode command-line tools to list, start, stop, and install apps on emulators.",
     "configuration.title": "Mobile Emulator Manager",
     "configuration.androidSdkPath.markdownDescription": "Path to the Android SDK. When empty, the extension uses `ANDROID_SDK_ROOT`, `ANDROID_HOME`, or the platform default SDK location.",

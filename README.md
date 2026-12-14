@@ -1,70 +1,87 @@
-# Mobile Emulator Manager
+# Mobile Emulator Manager: iOS & Android
 
-[日本語版 README](README.ja.md)
+**Start a device and install your build from the VS Code sidebar.** Pick an Android Emulator or iOS Simulator, choose your app, and let the extension wait for the device to finish booting.
 
-Manage and control your iOS Simulators and Android Emulators directly from the VS Code sidebar!
+[Install from the VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=noritaka1166.mobile-emulator-manager) · [日本語](README.ja.md) · [Changelog](CHANGELOG.md) · [Report an issue](https://github.com/noritaka1166/vscode-mobile-emulator-manager/issues)
 
-## Features
+## Try it with your latest build
 
-- **Sidebar Integration:** View a list of all available iOS and Android devices in the Activity Bar.
-- **Favorites:** Keep frequently used devices in a Favorites group at the top of the device list.
-- **Smart Grouping:** Devices are neatly grouped by their OS Version (e.g., `iOS 26.0`, `Android 17 (API 37)`), making it easy to find the exact environment you need.
-- **Start Devices:** Boot up your simulator/emulator with a single click. A loading indicator will appear, ensuring the device is fully booted and recognized before the status updates.
-- **Cold Boot Android Devices:** Start a stopped Android emulator without loading its snapshot, which helps recover from corrupted snapshots or boot loops.
-- **Android Launch Options:** Select startup options for a stopped Android emulator, including Cold Boot, boot animation, audio, GPU mode, memory, and additional arguments. Saved options become the default for future starts.
-- **Android Launch Profiles:** Save multiple named launch-option sets and start an Android emulator with the selected profile.
-- **Timeouts and Cancellation:** Start, stop, and install operations can be cancelled from their progress notification. Commands time out automatically instead of leaving the operation running indefinitely. Cancelling an Android start stops waiting for boot completion, but an emulator that has already launched continues starting in the background.
-- **Localized UI:** Runtime messages, commands, views, and settings follow the VS Code display language, with English and Japanese translations included.
-- **Quick Start from Command Palette:** Run **Mobile Emulator Manager: Start Device...** to choose Android or iOS, then start a stopped device without opening the sidebar.
-- **Quick Start and Install from Command Palette:** Run **Mobile Emulator Manager: Start and Install App...** to choose a stopped device and install an app in one flow.
-- **Stop Devices:** Shut down running emulators quickly without needing terminal commands.
-- **Install Apps:** Right-click a running Android emulator or iOS simulator and select an Android `.apk` or an iOS Simulator `.app` or `.ipa` to install.
-- **Install Last App:** Reinstall the most recently installed `.apk`, `.app`, or `.ipa` for the selected platform without browsing for the file again.
-- **Quick Install Last App from Command Palette:** Run **Mobile Emulator Manager: Install Last App...** to choose a running device and reinstall the last app.
-- **Start and Install Apps:** Right-click a stopped device, select an app file, and let the extension start the device before installing it.
-- **Copy UDID (iOS):** Right-click any iOS simulator to easily copy its UDID to your clipboard.
-- **Copy ADB Serial (Android):** Right-click a running Android emulator to copy its active ADB serial, such as `emulator-5554`.
-- **Helpful Error Guidance:** When a start, stop, install, or copy action fails, the extension shows common next steps for issues like missing `adb`, missing Android Emulator tools, Xcode command line tool problems, unsupported app files, or devices that are not running.
-- **Detailed Output Logs:** The **Mobile Emulator Manager** Output channel records actions, commands, and failure details for troubleshooting.
+1. Open **Emulators** in the Activity Bar. Expand **Android** or **iOS**, then an OS version.
+2. Hover over a stopped device and select **More Actions... → Start and Install App...**.
+3. Select a build from the table below. Follow startup and installation in the progress notification.
 
-## Requirements
+| Target | What to select | Example |
+| --- | --- | --- |
+| Android Emulator | An Android package (`.apk`) | `app-debug.apk` |
+| iOS Simulator | A Simulator-built `.app` bundle, or an `.ipa` containing one | `Runner.app` |
 
-- **iOS:** Requires Xcode and `xcrun simctl` command line tools to be installed. (Mac only)
-- **Android:** Requires Android Studio / Android SDK to be installed. 
-  - By default, the extension uses the `mobileEmulatorManager.androidSdkPath` VS Code setting, then `ANDROID_SDK_ROOT`, `ANDROID_HOME`, and finally the platform default SDK location (`~/Library/Android/sdk` on macOS, `%LOCALAPPDATA%\Android\Sdk` on Windows, or `~/Android/Sdk` / `~/Android/sdk` on Linux).
-  - Android SDK Platform-Tools must be available so the extension can run `adb`.
-  - Android Emulator must be installed so the extension can list and start AVDs.
+For example, after building a Flutter app for the iOS Simulator, select `build/ios/iphonesimulator/Runner.app` directly. You can also use Simulator builds from React Native or Xcode. A build for a physical iPhone won't work in the Simulator.
+
+**Testing another build?** If you rebuild at the same path, select **Install Last App** on a running device. The extension remembers the last successful install path separately for Android and iOS. You can reuse it on another device on the same platform.
+
+## Set up your devices
+
+Use VS Code 1.80 or later in a trusted workspace. The extension uses local developer tools and lists devices you've already created. Set up only the platforms you use.
+
+| Platform | Host | Before you start |
+| --- | --- | --- |
+| Android | macOS, Windows, Linux | Install Android Emulator and SDK Platform-Tools (`adb`) in Android Studio's SDK Manager. Create an Android Virtual Device (AVD) in Device Manager. |
+| iOS | macOS | Install Xcode and an iOS Simulator runtime. Check that `xcrun simctl list devices available` lists your simulator. |
+
+To install the extension from a terminal, run:
+
+```sh
+code --install-extension noritaka1166.mobile-emulator-manager
+```
+
+## Sidebar shortcuts
+
+Hover over a device to see its actions. Pin the devices you use most with **Add to Favorites** to keep them above the OS groups.
+
+| Device state | Action | Result |
+| --- | --- | --- |
+| Stopped | **Start** | Boot the device and show progress until it's ready |
+| Stopped | **More Actions... → Start and Install App...** | Choose a build before starting the device |
+| Running | **Install App...** | Select a new build |
+| Running | **Install Last App** | Reinstall from the last saved path for that platform |
+| Running | **Stop** | Shut down the device |
+
+Right-click an iOS Simulator to **Copy UDID**, or a running Android Emulator to **Copy ADB Serial** (for example, `emulator-5554`).
+
+**Prefer the keyboard?** Open the Command Palette with `Ctrl+Shift+P` or `Cmd+Shift+P` on macOS. Type `Mobile Emulator Manager`, then choose **Start Device...**, **Start and Install App...**, or **Install Last App...**.
+
+## Android launch profiles
+
+Open **More Actions...** on a stopped Android device.
+
+- **Cold Boot** skips the saved snapshot. Try it when a device gets stuck during startup.
+- **Start with Launch Options...** lets you adjust boot animation, audio, GPU mode, memory, and extra arguments. Save your usual choices as defaults or name a profile for a specific test.
+- **Start with Profile...** appears after you save a profile. For example, save a profile with audio disabled for screen sharing.
 
 ## Settings
 
-- **`mobileEmulatorManager.androidSdkPath`:** Optional path to your Android SDK. Use this when automatic detection through environment variables and platform defaults does not find your SDK.
-- **`mobileEmulatorManager.xcodeDeveloperPath`:** Optional path to Xcode's Developer directory, such as `/Applications/Xcode.app/Contents/Developer`. This selection also applies when installing apps on iOS Simulators. When empty, the extension uses the Xcode selected by `xcode-select --print-path`.
-- **`mobileEmulatorManager.androidEmulatorArgs`:** Optional additional Android Emulator arguments. Add one argument per list entry (for example, `"-gpu"` and `"software"` as separate entries). These follow the structured launch options and precede the additional arguments from the selected launch options or profile. Explicit additional arguments replace saved defaults; when omitted, saved defaults are used.
+Search for `Mobile Emulator Manager` in VS Code Settings. Leave the paths empty if your devices already appear.
 
-## Usage
+| Setting | When to use it |
+| --- | --- |
+| `mobileEmulatorManager.androidSdkPath` | Point to the Android SDK root if automatic detection fails. |
+| `mobileEmulatorManager.xcodeDeveloperPath` | Choose a specific Xcode installation, such as `/Applications/Xcode.app/Contents/Developer`. This also applies to app installs. The default follows `xcode-select --print-path`. |
+| `mobileEmulatorManager.androidEmulatorArgs` | Pass one argument per entry, for example `["-gpu", "software"]`. |
 
-1. Open the Activity Bar and click on the **Mobile Emulator Manager** icon (mobile device symbol).
-2. You will see a list of iOS and Android devices, categorized by their OS version.
-3. Click the **Play** (start) or **Stop** button next to a device to control it.
-4. Run **Mobile Emulator Manager: Start Device...** from the Command Palette, choose Android or iOS, then start a stopped device from Quick Pick.
-5. Run **Mobile Emulator Manager: Start and Install App...** from the Command Palette to choose a stopped device and install an app after it starts.
-6. Run **Mobile Emulator Manager: Install Last App...** from the Command Palette to choose a running device and reinstall the most recent app for that platform.
-7. Right-click a running device and select **Install App...** to choose an Android `.apk` or an iOS Simulator `.app` or `.ipa`.
-8. Right-click a running device and select **Install Last App** to reinstall the most recent app for that platform.
-9. Right-click a stopped device and select **Start and Install App...** to start it and install an app in one flow.
-10. For iOS devices, right-click and select **Copy UDID** to copy the device ID.
-11. For running Android emulators, right-click and select **Copy ADB Serial** to copy the active ADB serial.
+Android SDK lookup order is the VS Code setting, `ANDROID_SDK_ROOT`, `ANDROID_HOME`, then the platform defaults (`~/Library/Android/sdk` on macOS, `%LOCALAPPDATA%\Android\Sdk` on Windows, and `~/Android/Sdk` or `~/Android/sdk` on Linux).
+
+Android applies structured launch options first, then arguments from VS Code Settings, then extra arguments from the selected options or profile. Explicit extra arguments replace saved defaults. Omitting them keeps the defaults.
 
 ## Troubleshooting
 
-- If Android devices do not appear, make sure Android Studio, Android SDK, Android Emulator, and Android SDK Platform-Tools are installed.
-- If Android actions fail with an `adb` error, set `mobileEmulatorManager.androidSdkPath`, `ANDROID_SDK_ROOT`, or `ANDROID_HOME` to your Android SDK path, or add `adb` to your `PATH`.
-- If iOS actions fail because Xcode tools are unavailable, set `mobileEmulatorManager.xcodeDeveloperPath` to the desired Xcode Developer directory or update your `xcode-select` selection.
-- If iOS devices do not appear or fail to start, make sure Xcode is installed and `xcrun simctl` works from your terminal.
-- If app installation fails, select an `.apk` for Android and a Simulator-built `.app` or an `.ipa` containing one for iOS Simulator.
-- If the device state looks stale, use the refresh button in the Devices view.
-- For detailed command output and failure details, open the **Mobile Emulator Manager** channel in the VS Code Output panel.
+| Symptom | What to try |
+| --- | --- |
+| The sidebar shows a warning | Select **Open Settings**, correct the SDK or Xcode path, then select **Retry**. For `adb` errors, check SDK Platform-Tools. |
+| No devices are configured | Create an AVD in Android Studio or a simulator in Xcode, then select **Refresh** in **Devices**. |
+| A device started outside VS Code still looks stopped | Select **Refresh** to reload the cached list. |
+| Installation fails | Check the target platform and build type. If you moved the build, select it again with **Install App...**. |
+| An operation takes too long | Cancel it from the progress notification. External commands have timeouts. An Android Emulator that has already launched may continue booting in the background. |
 
-## License
+For command output and error details, open **View → Output** and select **Mobile Emulator Manager**. When [reporting a problem](https://github.com/noritaka1166/vscode-mobile-emulator-manager/issues), include your OS, extension version, and relevant log lines after removing private information.
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+[Security policy](SECURITY.md) · [MIT License](LICENSE)

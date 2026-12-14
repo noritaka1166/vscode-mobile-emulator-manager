@@ -1,6 +1,6 @@
 {
     "extension.displayName": "Mobile Emulator Manager: iOS・Android",
-    "extension.description": "VS Code から Android Emulator と iOS Simulator を起動・停止・管理します。APK / IPA のインストール、端末のクイック起動、ADB serial / UDID のコピーに対応しています。",
+    "extension.description": "VS Code のサイドバーから Android Emulator と iOS Simulator を起動できます。よく使う端末をお気に入りに固定したり、起動後に .apk、.app、.ipa を自動でインストールしたりできます。",
     "capabilities.untrustedWorkspaces.description": "Mobile Emulator Manager は、ローカルの Android SDK と Xcode のコマンドラインツールを使ってエミュレータの一覧表示、起動、停止、アプリのインストールを行います。",
     "configuration.title": "Mobile Emulator Manager",
     "configuration.androidSdkPath.markdownDescription": "Android SDK のパスです。空の場合は `ANDROID_SDK_ROOT`、`ANDROID_HOME`、または OS ごとの既定 SDK パスを使用します。",

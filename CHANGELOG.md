@@ -2,6 +2,21 @@
 
 All notable changes to "Mobile Emulator Manager" will be documented in this file.
 
+## [0.6.0] - Unreleased
+
+### Added
+- Install Simulator-built `.app` bundles directly on iOS Simulators, including when starting a device or reinstalling the last app
+- Show distinct sidebar messages for empty device lists and discovery failures, with **Open Settings** and **Retry** actions when discovery fails
+
+### Changed
+- Cache the device list until refresh and share in-progress requests across sidebar groups to avoid repeated SDK calls
+- Split Android and iOS services, command handlers, and the launch options webview into separate modules
+- Added tests for device discovery caching, startup, shutdown, installation, timeouts, cancellation, and error handling
+- Updated `@biomejs/biome` from 2.5.14 to 2.6.11 and `markdown-it` from 14.3.2 to 14.3.3
+
+### Security
+- Updated `glob`, `minimatch`, and `css-what` through npm overrides for `@vscode/l10n-dev` to address four Dependabot alerts
+
 ## [0.5.1] - 2026-10-08
 
 ### Fixed
