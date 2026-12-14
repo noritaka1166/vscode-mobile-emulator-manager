@@ -2,7 +2,7 @@
 
 All notable changes to "Mobile Emulator Manager" will be documented in this file.
 
-## [0.6.0] - Unreleased
+## [0.6.0] - 2026-12-15
 
 ### Added
 - Install Simulator-built `.app` bundles directly on iOS Simulators, including when starting a device or reinstalling the last app
