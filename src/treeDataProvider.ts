@@ -38,7 +38,7 @@ export class EmulatorTreeDataProvider
 
     async getChildren(element?: EmulatorTreeItem): Promise<EmulatorTreeItem[]> {
         if (!element) {
-            const emulators = await this.cache.get();
+            const { emulators } = await this.cache.get();
             const favorites = emulators.filter((emulator) =>
                 this.favoriteEmulatorKeys.has(getFavoriteEmulatorKey(emulator)),
             );
@@ -71,7 +71,7 @@ export class EmulatorTreeDataProvider
             );
             return roots;
         } else if (element.type === "favorites") {
-            const emulators = await this.cache.get();
+            const { emulators } = await this.cache.get();
             return emulators
                 .filter((emulator) =>
                     this.favoriteEmulatorKeys.has(
@@ -95,8 +95,9 @@ export class EmulatorTreeDataProvider
                         ),
                 );
         } else if (element.type === "platform") {
-            // OS Version nodes
-            const emulators = await this.cache.get();
+            if (!element.os) return [];
+            const { emulators, warnings } = await this.cache.get();
+            const warning = warnings[element.os];
             const platformEmulators = emulators.filter(
                 (e) => e.os === element.os,
             );
@@ -107,7 +108,7 @@ export class EmulatorTreeDataProvider
                 ),
             );
 
-            return Array.from(versions)
+            const groups = Array.from(versions)
                 .sort((a, b) => b.localeCompare(a)) // Sort versions descending
                 .map(
                     (v) =>
@@ -119,9 +120,59 @@ export class EmulatorTreeDataProvider
                             element.os,
                         ),
                 );
+            if (warning) {
+                return [
+                    new EmulatorTreeItem(
+                        warning,
+                        vscode.TreeItemCollapsibleState.Expanded,
+                        "warning",
+                        undefined,
+                        element.os,
+                    ),
+                    ...groups,
+                ];
+            }
+            if (
+                !groups.length &&
+                (element.os === "Android" || process.platform === "darwin")
+            ) {
+                return [
+                    new EmulatorTreeItem(
+                        vscode.l10n.t("No devices configured."),
+                        vscode.TreeItemCollapsibleState.None,
+                        "empty",
+                    ),
+                ];
+            }
+            return groups;
+        } else if (element.type === "warning") {
+            const setting =
+                element.os === "Android"
+                    ? "androidSdkPath"
+                    : "xcodeDeveloperPath";
+            const settings = new EmulatorTreeItem(
+                vscode.l10n.t("Open Settings"),
+                vscode.TreeItemCollapsibleState.None,
+                "settings",
+            );
+            settings.command = {
+                command: "workbench.action.openSettings",
+                title: settings.label,
+                arguments: [`@id:mobileEmulatorManager.${setting}`],
+            };
+            const retry = new EmulatorTreeItem(
+                vscode.l10n.t("Retry"),
+                vscode.TreeItemCollapsibleState.None,
+                "retry",
+            );
+            retry.command = {
+                command: "emulators.refresh",
+                title: retry.label,
+            };
+            return [settings, retry];
         } else if (element.type === "osVersion") {
             // Emulator nodes
-            const emulators = await this.cache.get();
+            const { emulators } = await this.cache.get();
             return emulators
                 .filter(
                     (e) =>
@@ -151,6 +202,10 @@ export class EmulatorTreeItem extends vscode.TreeItem {
         public readonly label: string,
         public readonly collapsibleState: vscode.TreeItemCollapsibleState,
         public readonly type:
+            | "warning"
+            | "settings"
+            | "retry"
+            | "empty"
             | "favorites"
             | "platform"
             | "osVersion"
@@ -179,6 +234,20 @@ export class EmulatorTreeItem extends vscode.TreeItem {
         } else if (type === "favorites") {
             this.iconPath = new vscode.ThemeIcon("star-full");
             this.contextValue = "favorites";
+        } else if (
+            type === "warning" ||
+            type === "settings" ||
+            type === "retry" ||
+            type === "empty"
+        ) {
+            const icons = {
+                warning: "warning",
+                settings: "gear",
+                retry: "refresh",
+                empty: "info",
+            };
+            this.iconPath = new vscode.ThemeIcon(icons[type]);
+            this.contextValue = type;
         } else {
             this.iconPath = new vscode.ThemeIcon("folder");
             this.contextValue = "platform";

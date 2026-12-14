@@ -889,7 +889,7 @@ async function selectEmulatorByState(
     logOutput(outputChannel, `Loading devices to ${actionLabel}.`);
     let emulators: Emulator[];
     try {
-        emulators = await emulatorService.getEmulators();
+        emulators = (await emulatorService.getEmulators()).emulators;
     } catch (error: unknown) {
         reportError(
             outputChannel,

@@ -1,4 +1,12 @@
 {
+    "Android SDK not found.": "Android SDK が見つかりません",
+    "Android Emulator tool not found.": "Android Emulator が見つかりません",
+    "Could not check device status. Check adb.": "端末の状態を取得できません。adb を確認してください",
+    "Could not load Android emulators.": "Android 端末一覧を取得できません",
+    "Could not load iOS simulators. Check Xcode.": "iOS 端末一覧を取得できません。Xcode を確認してください",
+    "No devices configured.": "端末が登録されていません",
+    "Open Settings": "設定を開く",
+    "Retry": "再試行",
     "start": "起動",
     "Favorites": "お気に入り",
     "cold boot": "コールドブート",

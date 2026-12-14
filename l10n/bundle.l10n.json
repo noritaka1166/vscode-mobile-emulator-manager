@@ -1,4 +1,12 @@
 {
+  "Android SDK not found.": "Android SDK not found.",
+  "Android Emulator tool not found.": "Android Emulator tool not found.",
+  "Could not check device status. Check adb.": "Could not check device status. Check adb.",
+  "Could not load Android emulators.": "Could not load Android emulators.",
+  "Could not load iOS simulators. Check Xcode.": "Could not load iOS simulators. Check Xcode.",
+  "No devices configured.": "No devices configured.",
+  "Open Settings": "Open Settings",
+  "Retry": "Retry",
   "start": "start",
   "Favorites": "Favorites",
   "cold boot": "cold boot",

@@ -1,13 +1,13 @@
-import type { Emulator, EmulatorService } from "./emulatorService";
+import type { EmulatorList, EmulatorService } from "./emulatorService";
 
 export class EmulatorListCache {
-    private current?: Promise<Emulator[]>;
+    private current?: Promise<EmulatorList>;
 
     constructor(
         private readonly service: Pick<EmulatorService, "getEmulators">,
     ) {}
 
-    get(): Promise<Emulator[]> {
+    get(): Promise<EmulatorList> {
         if (!this.current) {
             const request = this.service.getEmulators();
             this.current = request;

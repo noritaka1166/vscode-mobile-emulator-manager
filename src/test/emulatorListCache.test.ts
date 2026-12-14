@@ -7,7 +7,7 @@ test("tree requests share an in-flight and completed list until refresh", async 
     const cache = new EmulatorListCache({
         async getEmulators() {
             calls++;
-            return [];
+            return { emulators: [], warnings: {} };
         },
     });
     const first = cache.get();
@@ -25,7 +25,7 @@ test("a rejected list can be retried", async () => {
     const cache = new EmulatorListCache({
         async getEmulators() {
             if (++calls === 1) throw new Error("failed");
-            return [];
+            return { emulators: [], warnings: {} };
         },
     });
     await rejects(cache.get(), /failed/);
@@ -38,7 +38,8 @@ test("a stale rejection cannot invalidate the refreshed list", async () => {
     let calls = 0;
     const cache = new EmulatorListCache({
         getEmulators() {
-            if (++calls > 1) return Promise.resolve([]);
+            if (++calls > 1)
+                return Promise.resolve({ emulators: [], warnings: {} });
             return new Promise((_, reject) => {
                 fail = reject;
             });
@@ -50,4 +51,20 @@ test("a stale rejection cannot invalidate the refreshed list", async () => {
     fail(new Error("stale"));
     await rejects(first, /stale/);
     equal(cache.get(), refreshed);
+});
+
+test("retry replaces a platform warning with a successful empty list", async () => {
+    let missing = true;
+    const cache = new EmulatorListCache({
+        async getEmulators() {
+            return {
+                emulators: [],
+                warnings: missing ? { Android: "SDK missing" } : {},
+            };
+        },
+    });
+    equal((await cache.get()).warnings.Android, "SDK missing");
+    missing = false;
+    cache.clear();
+    equal((await cache.get()).warnings.Android, undefined);
 });

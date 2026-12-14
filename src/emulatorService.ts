@@ -51,6 +51,11 @@ export interface Emulator {
     state: "running" | "stopped";
 }
 
+export interface EmulatorList {
+    emulators: Emulator[];
+    warnings: Partial<Record<Emulator["os"], string>>;
+}
+
 interface SimctlDevice {
     name: string;
     state: string;
@@ -260,12 +265,13 @@ export class EmulatorService {
         return "Unknown";
     }
 
-    public async getEmulators(): Promise<Emulator[]> {
+    public async getEmulators(): Promise<EmulatorList> {
+        const warnings: EmulatorList["warnings"] = {};
         const [iosEmulators, androidEmulators] = await Promise.all([
-            this.getIosEmulators(),
-            this.getAndroidEmulators(),
+            process.platform === "darwin" ? this.getIosEmulators(warnings) : [],
+            this.getAndroidEmulators(warnings),
         ]);
-        return [...iosEmulators, ...androidEmulators];
+        return { emulators: [...iosEmulators, ...androidEmulators], warnings };
     }
 
     private executeFile(
@@ -346,7 +352,9 @@ export class EmulatorService {
         );
     }
 
-    private async getIosEmulators(): Promise<Emulator[]> {
+    private async getIosEmulators(
+        warnings: EmulatorList["warnings"],
+    ): Promise<Emulator[]> {
         try {
             const output = await this.executeFile(
                 "xcrun",
@@ -382,12 +390,17 @@ export class EmulatorService {
             }
             return emulators;
         } catch (error) {
+            warnings.iOS = vscode.l10n.t(
+                "Could not load iOS simulators. Check Xcode.",
+            );
             this.logError("Failed to fetch iOS emulators", error);
             return [];
         }
     }
 
-    private async getAndroidEmulators(): Promise<Emulator[]> {
+    private async getAndroidEmulators(
+        warnings: EmulatorList["warnings"],
+    ): Promise<Emulator[]> {
         try {
             const androidHome = this.getAndroidSdkPath();
             const emulatorCommand = getAndroidToolPath(
@@ -397,6 +410,20 @@ export class EmulatorService {
                 process.platform,
             );
 
+            if (!fs.existsSync(androidHome)) {
+                warnings.Android = vscode.l10n.t("Android SDK not found.");
+                this.log?.(`Android SDK not found: ${androidHome}`);
+                return [];
+            }
+            if (!fs.existsSync(emulatorCommand)) {
+                warnings.Android = vscode.l10n.t(
+                    "Android Emulator tool not found.",
+                );
+                this.log?.(
+                    `Android Emulator tool not found: ${emulatorCommand}`,
+                );
+                return [];
+            }
             const output = await this.executeFile(emulatorCommand, [
                 "-list-avds",
             ]);
@@ -405,6 +432,7 @@ export class EmulatorService {
                 .map((l) => l.trim())
                 .filter((l) => l.length > 0);
 
+            if (!avds.length) return [];
             const runningEmuNames = new Set<string>();
             try {
                 const runningDevices = await this.getRunningAndroidDevices();
@@ -412,6 +440,9 @@ export class EmulatorService {
                     runningEmuNames.add(device.avdName);
                 }
             } catch (error) {
+                warnings.Android = vscode.l10n.t(
+                    "Could not check device status. Check adb.",
+                );
                 this.logError(
                     "Failed to list running Android emulators",
                     error,
@@ -441,6 +472,9 @@ export class EmulatorService {
                 };
             });
         } catch (error) {
+            warnings.Android = vscode.l10n.t(
+                "Could not load Android emulators.",
+            );
             this.logError("Failed to fetch Android emulators", error);
             return [];
         }
