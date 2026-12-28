@@ -5,7 +5,7 @@ import type { Emulator, EmulatorList } from "./emulatorService";
 import { getIosInstallType, getIosSimulatorAppPath } from "./iosSimulator";
 import { APP_INSTALL_TIMEOUT_MS, PlatformService } from "./platformService";
 
-const SIM_RUNTIME_VERSION_PATTERN = /SimRuntime\.(.+?)-(\d+)-(\d+)/;
+const SIM_RUNTIME_VERSION_PATTERN = /SimRuntime\.(.+?)-(\d+(?:-\d+)+)/;
 const SIM_RUNTIME_FALLBACK_PATTERN = /SimRuntime\.(.+)$/;
 const IOS_BOOT_COMPLETION_TIMEOUT_MS = 120_000;
 interface SimctlDevice {
@@ -65,7 +65,7 @@ export class IosService extends PlatformService {
                 let osVersion = "Unknown";
                 const match = SIM_RUNTIME_VERSION_PATTERN.exec(runtime);
                 if (match) {
-                    osVersion = `${match[1]} ${match[2]}.${match[3]}`;
+                    osVersion = `${match[1]} ${match[2].replace(/-/g, ".")}`;
                 } else {
                     const matchFallback =
                         SIM_RUNTIME_FALLBACK_PATTERN.exec(runtime);
@@ -185,8 +185,12 @@ export class IosService extends PlatformService {
             }
 
             const appName = fs
-                .readdirSync(payloadDir)
-                .find((entry) => entry.toLowerCase().endsWith(".app"));
+                .readdirSync(payloadDir, { withFileTypes: true })
+                .find(
+                    (entry) =>
+                        entry.isDirectory() &&
+                        entry.name.toLowerCase().endsWith(".app"),
+                )?.name;
             if (!appName) {
                 throw new Error(
                     "The selected .ipa does not contain an app bundle.",

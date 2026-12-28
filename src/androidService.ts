@@ -174,7 +174,9 @@ export class AndroidService extends PlatformService {
         ].filter((value): value is string => !!value);
 
         for (const candidate of candidates) {
-            const apiMatch = /(?:android-|:)(\d+)(?:[/:\s]|$)/.exec(candidate);
+            const apiMatch = /(?:android-|:)(\d+)(?:[/\\:\s]|$)/.exec(
+                candidate,
+            );
             if (apiMatch) {
                 return this.getAndroidOsVersion(apiMatch[1]);
             }
