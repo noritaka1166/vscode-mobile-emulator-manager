@@ -19,8 +19,14 @@ const ios: Emulator = {
     state: "stopped",
 };
 
+function createEmulatorTool(root: string) {
+    fs.mkdirSync(path.join(root, "emulator"));
+    const tool = process.platform === "win32" ? "emulator.exe" : "emulator";
+    fs.writeFileSync(path.join(root, "emulator", tool), "");
+}
+
 function setup(t: TestContext) {
-    const root = fs.mkdtempSync(path.join(os.tmpdir(), "emulator-service-"));
+    const root = fs.mkdtempSync(path.join(os.tmpdir(), "Android SDK -"));
     t.after(() => fs.rmSync(root, { recursive: true, force: true }));
     const calls: {
         command: string;
@@ -204,9 +210,7 @@ test("Android detects the API from a Windows system image path", async (t) => {
         String.raw`image.sysdir.1=system-images\android-35\google_apis\x86_64` +
             "\r\n",
     );
-    fs.mkdirSync(path.join(root, "emulator"));
-    const tool = process.platform === "win32" ? "emulator.exe" : "emulator";
-    fs.writeFileSync(path.join(root, "emulator", tool), "");
+    createEmulatorTool(root);
     runner.executeFile = async (_, args) =>
         args[0] === "-list-avds" ? "Pixel\r\n" : "";
     const [device] = await service.android.getEmulators({});
@@ -251,4 +255,108 @@ test("IPA installation skips AppleDouble files next to the app bundle", async (t
     };
     await service.installApp(ios, ipa);
     equal(installed, "Test.app");
+});
+
+test("Android preserves SDK and APK paths containing spaces throughout the device lifecycle", async (t) => {
+    const { root, service, runner, calls } = setup(t);
+    createEmulatorTool(root);
+    const suffix = process.platform === "win32" ? ".exe" : "";
+    const emulator = path.join(root, "emulator", `emulator${suffix}`);
+    const adb = path.join(root, "platform-tools", `adb${suffix}`);
+    const apk = path.join(root, "My App.apk");
+    const execute = runner.executeFile;
+    runner.executeFile = async (command, args, options) => {
+        const result = await execute(command, args, options);
+        if (args[0] === "devices" && !calls.some((c) => c.args[0] === "-avd"))
+            return "";
+        return args[0] === "-list-avds" ? "Pixel_8\n" : result;
+    };
+    const [device] = await service.android.getEmulators({});
+    equal(device.state, "stopped");
+    await service.startEmulator(device, AbortSignal.timeout(3000));
+    await service.installApp(device, apk);
+    await service.stopEmulator(device);
+    deepEqual(calls[calls.length - 1].args, [
+        "-s",
+        "emulator-5556",
+        "emu",
+        "kill",
+    ]);
+    for (const { command, args } of calls) {
+        equal(
+            command,
+            ["-list-avds", "-avd"].includes(args[0]) ? emulator : adb,
+        );
+    }
+    deepEqual(calls.find((c) => c.args.includes("install"))?.args, [
+        "-s",
+        "emulator-5556",
+        "install",
+        "-r",
+        apk,
+    ]);
+});
+
+test("Android preserves configured devices and warns when ADB fails", async (t) => {
+    const { root, service, runner } = setup(t);
+    createEmulatorTool(root);
+    runner.executeFile = async (_, args) => {
+        if (args[0] === "-list-avds") return "Pixel_8\r\n\r\nPixel_9\r\n";
+        throw new Error("ADB unavailable");
+    };
+    const warnings = {};
+    const devices = await service.android.getEmulators(warnings);
+    deepEqual(warnings, { Android: "adb" });
+    deepEqual(
+        devices.map((d) => [d.id, d.state]),
+        [
+            ["Pixel_8", "stopped"],
+            ["Pixel_9", "stopped"],
+        ],
+    );
+});
+
+test("Android ignores physical and offline devices and recovers from one failed AVD query", async (t) => {
+    const { service, runner } = setup(t);
+    const queried: string[] = [];
+    runner.executeFile = async (_, args) => {
+        if (args[0] === "devices")
+            return "List of devices attached\r\nphone\tdevice\r\nemulator-5554\toffline\r\nemulator-5556\tdevice\r\nemulator-5558\tdevice\r\n";
+        queried.push(args[1]);
+        if (args[1] === "emulator-5556") throw new Error("disconnected");
+        return "Pixel_8\r\nOK\r\n";
+    };
+    equal(
+        await service.android.getRunningAndroidSerial("Pixel_8"),
+        "emulator-5558",
+    );
+    deepEqual(queried.sort(), ["emulator-5556", "emulator-5558"]);
+});
+
+test("iOS reports malformed simctl output without discarding Android warnings", async (t) => {
+    const { service, runner } = setup(t);
+    runner.executeFile = async () => "invalid JSON";
+    const warnings = { Android: "adb" };
+    deepEqual(await service.ios.getEmulators(warnings), []);
+    deepEqual(warnings, { Android: "adb", iOS: "ios" });
+});
+
+test("IPA without an app bundle is cleaned up before any install attempt", async (t) => {
+    const { root, service, runner } = setup(t);
+    const ipa = path.join(root, "No Bundle.ipa");
+    fs.writeFileSync(ipa, "");
+    let temp = "";
+    runner.executeFile = async (command, args) => {
+        equal(command, "/usr/bin/unzip");
+        temp = args[3];
+        fs.mkdirSync(path.join(temp, "Payload"));
+        fs.writeFileSync(path.join(temp, "Payload", "._Test.app"), "");
+        return "";
+    };
+    await rejects(
+        service.installApp(ios, ipa),
+        /does not contain an app bundle/,
+    );
+    equal(fs.existsSync(temp), false);
+    equal(fs.existsSync(ipa), true);
 });
