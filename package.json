@@ -256,30 +256,25 @@
     }
   },
   "scripts": {
-    "vscode:prepublish": "npm run esbuild-base -- --minify",
+    "vscode:prepublish": "npm run check:l10n && npm run esbuild-base -- --minify",
     "esbuild-base": "esbuild ./src/extension.ts --bundle --outfile=out/extension.js --external:vscode --platform=node --target=node16",
     "esbuild": "npm run esbuild-base -- --sourcemap",
     "esbuild-watch": "npm run esbuild-base -- --sourcemap --watch",
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
-    "lint": "biome lint src",
-    "lint:fix": "biome lint --write src",
-    "format": "biome format --write src",
-    "format:check": "biome format src",
-    "test": "npm run compile && node --test out/test/*.test.js",
-    "l10n:generate": "npx @vscode/l10n-dev export ./src --outDir ./l10n"
-  },
-  "overrides": {
-    "@vscode/l10n-dev": {
-      "glob": "^15.0.5",
-      "css-what": "^8.1.0"
-    }
+    "lint": "biome lint src scripts test",
+    "lint:fix": "biome lint --write src scripts test",
+    "format": "biome format --write src scripts test",
+    "format:check": "biome format src scripts test",
+    "test": "npm run check:l10n && npm run compile && node --test out/test/*.test.js test/*.test.cjs",
+    "l10n:generate": "node scripts/l10n.cjs --generate",
+    "check:l10n": "node scripts/l10n.cjs"
   },
   "devDependencies": {
+    "@babel/parser": "^8.1.9",
     "@biomejs/biome": "^2.6.11",
     "@types/node": "^24.13.1",
     "@types/vscode": "^1.80.0",
-    "@vscode/l10n-dev": "^0.0.35",
     "esbuild": "^0.28.2",
     "typescript": "^7.1.2"
   }

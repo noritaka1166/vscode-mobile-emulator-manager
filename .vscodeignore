@@ -15,3 +15,6 @@ biome.json
 .nvmrc
 out/**
 !out/extension.js
+
+scripts/**
+test/**
